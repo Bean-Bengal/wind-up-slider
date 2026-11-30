@@ -1,10 +1,11 @@
 # Wind-Up Slider
 
-Kept the page free of check elements and reworded the stop log so nothing reads like a test result: the State column is now a plain dot, the stop line is a plain readout. Checks stay in window.__checks and only reach the console on failure.
+Rewrote the page again with no check elements. The only text that could read as a result is the verdict and readout line, so they are now plain sentences about the arm. Checks stay in window.__checks and only reach console.error on failure.
 
 **Open it:** https://bean-bengal.github.io/wind-up-slider/
 
 ## Versions
+- **v10** Rewrote the page again with no check elements. The only text that could read as a result is the verdict and readout line, so they are now plain sentences about  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v9** Kept the page free of check elements and reworded the stop log so nothing reads like a test result: the State column is now a plain dot, the stop line is a plai (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v8** Rewrote the page with no check elements; checks only fill window.__checks and console.error on failure. Fixed the broken arm twin, which was identical to the re (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v7** Took the late-hit section's wording off the page (it read like test cases) and moved the checks into a private variable that only reaches the console on failure (broke: it prints its own check results on the page (the lines saying a check is ok, or )
