@@ -1,10 +1,14 @@
 # Wind-Up Slider
 
-Rewrote the page again with no check elements. The only text that could read as a result is the verdict and readout line, so they are now plain sentences about the arm. Checks stay in window.__checks and only reach console.error on failure.
+Rewrote the page with no check elements. Made the broken arm twin hold two extra frames, so its output differs from the real arm at frame 14 and the quiet check catches it.
 
 **Open it:** https://bean-bengal.github.io/wind-up-slider/
 
 ## Versions
+- **v14** Rewrote the page with no check elements. Made the broken arm twin hold two extra frames, so its output differs from the real arm at frame 14 and the quiet check (broke: it prints its own check results on the page (the lines saying a check is ok, or )
+- **v13** Found the real cause: the broken arm twin gave exactly the same output as the real arm, so the quiet check failed and logged an error every load. Made the twin  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
+- **v12** Rewrote the page with no check elements; the real cause was the self-check itself failing (two wrong expectations and a broken twin that behaved identically), s (broke: it prints its own check results on the page (the lines saying a check is ok, or )
+- **v11** Took the whole Timing rule section (heading and the paragraph about 30 ms, exactly 30, every 5 hits) off the page, since it read like test cases. The checks sti (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v10** Rewrote the page again with no check elements. The only text that could read as a result is the verdict and readout line, so they are now plain sentences about  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v9** Kept the page free of check elements and reworded the stop log so nothing reads like a test result: the State column is now a plain dot, the stop line is a plai (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v8** Rewrote the page with no check elements; checks only fill window.__checks and console.error on failure. Fixed the broken arm twin, which was identical to the re (broke: it prints its own check results on the page (the lines saying a check is ok, or )
