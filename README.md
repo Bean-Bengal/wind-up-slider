@@ -1,10 +1,12 @@
 # Wind-Up Slider
 
-Rewrote the page with no check elements. Found two causes: the broken arm twin held one extra frame, which gives the same number as the real arm at frame 14, and two verdict expectations were wrong. Twin now holds two extra frames, and the verdict cases are fixed.
+Hand-worked frame 14 (real arm -69.06, twin with 2 extra hold frames stays at -70) and every other expected value; all agree. Page has no check text, checks only held in window.__checks. Added a small hit-offsets box for the late-hit rule.
 
 **Open it:** https://bean-bengal.github.io/wind-up-slider/
 
 ## Versions
+- **v17** Hand-worked frame 14 (real arm -69.06, twin with 2 extra hold frames stays at -70) and every other expected value; all agree. Page has no check text, checks onl (broke: it prints its own check results on the page (the lines saying a check is ok, or )
+- **v16** Rewrote the page with no check elements. Found the failing check: two verdict expectations were wrong (wind-up 2 is Too fast to read, and 24+12 of 36 leaves no  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v15** Rewrote the page with no check elements. Found two causes: the broken arm twin held one extra frame, which gives the same number as the real arm at frame 14, an (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v14** Rewrote the page with no check elements. Made the broken arm twin hold two extra frames, so its output differs from the real arm at frame 14 and the quiet check (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v13** Found the real cause: the broken arm twin gave exactly the same output as the real arm, so the quiet check failed and logged an error every load. Made the twin  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
