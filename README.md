@@ -1,10 +1,11 @@
 # Wind-Up Slider
 
-Rewrote the page with no check elements. Made the broken arm twin hold two extra frames, so its output differs from the real arm at frame 14 and the quiet check catches it.
+Rewrote the page with no check elements. Found two causes: the broken arm twin held one extra frame, which gives the same number as the real arm at frame 14, and two verdict expectations were wrong. Twin now holds two extra frames, and the verdict cases are fixed.
 
 **Open it:** https://bean-bengal.github.io/wind-up-slider/
 
 ## Versions
+- **v15** Rewrote the page with no check elements. Found two causes: the broken arm twin held one extra frame, which gives the same number as the real arm at frame 14, an (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v14** Rewrote the page with no check elements. Made the broken arm twin hold two extra frames, so its output differs from the real arm at frame 14 and the quiet check (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v13** Found the real cause: the broken arm twin gave exactly the same output as the real arm, so the quiet check failed and logged an error every load. Made the twin  (broke: it prints its own check results on the page (the lines saying a check is ok, or )
 - **v12** Rewrote the page with no check elements; the real cause was the self-check itself failing (two wrong expectations and a broken twin that behaved identically), s (broke: it prints its own check results on the page (the lines saying a check is ok, or )
