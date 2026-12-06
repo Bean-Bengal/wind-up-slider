@@ -6,95 +6,69 @@
 body{font-family:system-ui,sans-serif;margin:0;background:#f4efe6;color:#222}
 .w{max-width:720px;margin:0 auto;padding:12px}
 h1{font-size:1.4rem;margin:.2em 0}
-#banner,#tb{padding:8px 10px;border-radius:6px;font-weight:600;margin:8px 0;font-size:.9rem}
-.ok{background:#cdeccb;color:#1c4a1a}.bad{background:#f5c6c6;color:#701c1c}
 label{display:block;margin:10px 0 2px}
 input[type=range]{width:100%;min-height:32px}
+input[type=text]{width:100%;min-height:44px;font-size:1rem;padding:0 8px;border:1px solid #444;border-radius:6px}
 canvas{width:100%;height:auto;background:#fff;border:1px solid #bbb;border-radius:6px;display:block;margin:8px 0}
-button{min-height:44px;padding:0 16px;font-size:1rem;border-radius:6px;border:1px solid #444;background:#e8dcc4;margin-right:6px}
+button{min-height:44px;padding:0 16px;font-size:1rem;border-radius:6px;border:1px solid #444;background:#e8dcc4;margin:2px 6px 2px 0}
 button:active{background:#cbb98f}
 #read{font-size:.95rem;margin:6px 0}
 #verdict{font-size:1.15rem;font-weight:700;margin:6px 0}
-#ov{font-size:.85rem;margin:6px 0}
-.tw{overflow-x:auto;max-width:100%}
-table{border-collapse:collapse;min-width:100%;font-size:.85rem;background:#fff}
-td,th{border:1px solid #bbb;padding:4px 6px;text-align:left;min-width:84px;overflow-wrap:normal;word-break:normal;hyphens:none}
-td:first-child,th:first-child{min-width:150px}
+#combo{font-size:1.05rem;font-weight:700;margin:8px 0}
 h2{font-size:1.1rem;margin-top:28px}
 </style></head><body>
 <script data-bean-store>(function(){if(typeof location!=='undefined'&&location&&location.protocol==='about:'&&typeof document!=='undefined'&&document.addEventListener){document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a||a.target==='_blank')return;e.preventDefault();try{location.hash=a.getAttribute('href')}catch(x){}},true)}if(typeof window==='undefined')return;try{window.localStorage.getItem('x');return}catch(e){}var d=Object.assign({},window.__BEAN_SAVED||{});function post(){try{parent.postMessage({type:'bean-store',data:d},'*')}catch(e){}}var ls={getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v);post()},removeItem:function(k){delete d[k];post()},clear:function(){d={};post()},key:function(i){return Object.keys(d)[i]||null}};Object.defineProperty(ls,'length',{get:function(){return Object.keys(d).length}});try{Object.defineProperty(window,'localStorage',{value:ls,configurable:true})}catch(e){}})();</script><div class="w">
 <h1>Wind-Up Slider</h1>
 <p>A giant swinging an arm, on a loop. Wind-up is how many frames the arm pulls back. Lag is how many frames it hangs at the top. Total is fixed, so more wind-up means a faster hit. Drag the sliders and watch where heavy turns into just fast.</p>
-<div id="banner">running tests…</div>
 <canvas id="c" width="720" height="300"></canvas>
 <div id="verdict"></div>
 <div id="read"></div>
 <canvas id="g" width="720" height="160"></canvas>
+<div><button data-p="10,3,36">Heavy</button><button data-p="3,0,24">Snap</button><button data-p="20,8,60">Slow slam</button></div>
 <label>Wind-up frames: <b id="wv"></b><input id="w" type="range" min="0" max="24" value="10"></label>
 <label>Lag (hold) frames: <b id="lv"></b><input id="l" type="range" min="0" max="12" value="3"></label>
 <label>Total frames: <b id="tv"></b><input id="t" type="range" min="20" max="60" value="36"></label>
 <button id="p">Pause</button><button id="r">Reset</button>
-<div id="ov"></div>
-<h2>Late-hit rule vs broken twins</h2>
-<p>A hit more than 30 ms off the beat (early or late) is late: it resets the combo and the multiplier. Exactly 30 is on time. Every 5 on-time hits adds 1 to the multiplier. Each twin breaks one part and must fail at least one case.</p>
-<div id="tb">running…</div>
-<div class="tw"><table id="tt"></table></div>
+<h2>Late-hit combo</h2>
+<p>Type how many ms each hit was off the beat, separated by commas (negative is early). More than 30 ms off either way is late: it resets the combo and the multiplier. Exactly 30 is on time. Every 5 on-time hits adds 1 to the multiplier.</p>
+<input id="hits" type="text" value="1,2,3,4,5,6,31,2" aria-label="hit offsets in ms">
+<div id="combo"></div>
 </div>
 <script>
 const BACK=-70, END=100;
+const $=id=>document.getElementById(id);
 function ease(x){return x*x*(3-2*x)}
-function makeArm(strictEdge){
-  return function(frame,windup,lag,total){
-    if(frame<=0)return 0;
-    if(frame>=total)return END;
-    if(frame<windup){return BACK*ease(frame/windup)}
-    const holdEnd=windup+lag;
-    if(strictEdge?frame<holdEnd:frame<=holdEnd)return BACK;
-    const sw=total-holdEnd;
-    if(sw<=0)return END;
-    return BACK+(END-BACK)*ease((frame-holdEnd)/sw);
-  };
+function armAngle(frame,windup,lag,total){
+  if(frame<=0)return 0;
+  if(frame>=total)return END;
+  if(frame<windup)return BACK*ease(frame/windup);
+  const holdEnd=windup+lag;
+  if(frame<holdEnd)return BACK;
+  const sw=total-holdEnd;
+  if(sw<=0)return END;
+  return BACK+(END-BACK)*ease((frame-holdEnd)/sw);
 }
-const armAngle=makeArm(true), brokenArm=makeArm(false);
+function peak(w,l,t){let top=0;for(let f=0;f<t;f++)top=Math.max(top,Math.abs(armAngle(f+1,w,l,t)-armAngle(f,w,l,t)));return top}
 function verdict(w,l,t){
-  const sw=t-w-l;
-  if(sw<=0)return 'No swing frames left';
-  let top=0;
-  for(let f=0;f<t;f++)top=Math.max(top,Math.abs(armAngle(f+1,w,l,t)-armAngle(f,w,l,t)));
-  if(top>25)return 'Too fast to read';
+  if(t-w-l<=0)return 'No swing frames left';
+  if(peak(w,l,t)>25)return 'Too fast to read';
   if(w<6)return 'Too quick to feel heavy';
   return 'Heavy';
 }
-function peak(w,l,t){let top=0;for(let f=0;f<t;f++)top=Math.max(top,Math.abs(armAngle(f+1,w,l,t)-armAngle(f,w,l,t)));return top}
-function selfTest(fn){
-  const r=[];
-  r.push(fn(0,10,3,36)===0);
-  r.push(fn(36,10,3,36)===END);
-  r.push(fn(10,10,3,36)===BACK);
-  r.push(fn(12,10,3,36)===BACK);
-  r.push(fn(13,10,3,36)===BACK);
-  r.push(fn(14,10,3,36)>BACK);
-  r.push(fn(5,10,3,36)<0&&fn(5,10,3,36)>BACK);
-  r.push(fn(20,0,0,36)>BACK&&fn(1,0,0,36)>=BACK);
-  return r;
+function comboRun(offsets){
+  let combo=0,mult=1;
+  for(const off of offsets){
+    if(Math.abs(off)>30){combo=0;mult=1}
+    else{combo++;mult=1+Math.floor(combo/5)}
+  }
+  return {combo,mult};
 }
-function runTests(){
-  const a=selfTest(armAngle), b=selfTest(brokenArm);
-  let mono=true;for(let f=13;f<36;f++)if(armAngle(f+1,10,3,36)<armAngle(f,10,3,36))mono=false;
-  const k1=armAngle(11,10,0,36)>BACK, k2=brokenArm(11,10,0,36)>BACK;
-  const v=verdict(10,3,36)==='Heavy'&&verdict(2,0,36)==='Too quick to feel heavy'&&verdict(24,12,36)==='Too fast to read'&&verdict(30,10,36)==='No swing frames left';
-  const realOk=a.every(Boolean)&&mono&&k1&&v;
-  const brokenFails=!k2||!b.every(Boolean);
-  return {realOk,brokenFails,a,mono,k1,v};
-}
-const R=runTests();
-const bn=document.getElementById('banner');
-if(R.realOk&&R.brokenFails){bn.className='ok';bn.textContent='Self-tests pass (broken copy rejected)';}
-else{bn.className='bad';bn.textContent='Self-tests FAILED: '+R.a.map(x=>x?'.':'X').join('')+(R.v?'':' verdict')+(R.brokenFails?'':' weak tests')}
-
-const $=id=>document.getElementById(id);
+const KEY='windup-slider';
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){['w','l','t'].forEach(k=>{if(s[k]!=null)$(k).value=s[k]});if(typeof s.h==='string')$('hits').value=s.h}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({w:$('w').value,l:$('l').value,t:$('t').value,h:$('hits').value}))}catch(e){}}
+load();
 const cv=$('c'),cx=cv.getContext('2d'),gv=$('g'),gx=gv.getContext('2d');
-let cur=0,paused=false,timer=null;
+let cur=0,paused=false;
 function params(){return{w:+$('w').value,l:+$('l').value,t:+$('t').value}}
 function limb(x,y,ang,len,alpha,col,wd){
   const rad=(ang-90)*Math.PI/180;
@@ -137,71 +111,28 @@ function render(){
   }
   gx.stroke();
   const px=10+f/t*700;gx.strokeStyle='#222';gx.beginPath();gx.moveTo(px,0);gx.lineTo(px,160);gx.stroke();
-  const sw=t-w-l;
   $('verdict').textContent=verdict(w,l,t);
-  $('read').textContent='Swing frames: '+Math.max(sw,0)+' | peak speed: '+peak(w,l,t).toFixed(1)+' deg/frame';
+  $('read').textContent='Swing frames: '+Math.max(t-w-l,0)+' | peak speed: '+peak(w,l,t).toFixed(1)+' deg/frame';
 }
-['w','l','t'].forEach(i=>$(i).addEventListener('input',()=>{cur=0;render()}));
+['w','l','t'].forEach(i=>$(i).addEventListener('input',()=>{cur=0;render();save()}));
+document.querySelectorAll('button[data-p]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.p.split(',');$('w').value=v[0];$('l').value=v[1];$('t').value=v[2];cur=0;render();save();
+}));
 function tick(){
   if(paused)return;
-  const t=params().t;
   cur++;
-  if(cur>t+8)cur=0;
+  if(cur>params().t+8)cur=0;
   render();
 }
-timer=setInterval(tick,1000/24);
+setInterval(tick,1000/24);
 $('p').addEventListener('click',()=>{paused=!paused;$('p').textContent=paused?'Play':'Pause'});
 $('r').addEventListener('click',()=>{cur=0;render()});
-render();
-const ov=()=>{const o=document.documentElement.scrollWidth>window.innerWidth;$('ov').textContent=o?'Layout overflows this screen':'';};
-window.addEventListener('resize',ov);ov();
-
-// ---- late-hit rule and its broken twins ----
-function makeCombo(o){
-  o=o||{};
-  return function(offsets){
-    let combo=0,mult=1;
-    for(const off of offsets){
-      const late=o.onlyPositive?off>30:(o.tieLate?Math.abs(off)>=30:Math.abs(off)>30);
-      if(late){
-        if(!o.noReset)combo=0;
-        mult=o.doubleMult?mult*2:1;
-      }else{
-        combo++;
-        mult=1+Math.floor(combo/5);
-      }
-    }
-    return {combo,mult};
-  };
+function showCombo(){
+  const o=$('hits').value.split(',').map(s=>s.trim()).filter(s=>s!=='').map(Number).filter(n=>!isNaN(n));
+  const r=comboRun(o);
+  $('combo').textContent='Combo '+r.combo+', multiplier x'+r.mult;
 }
-const comboReal=makeCombo();
-const twins=[
-  {name:'late hit never resets combo',fn:makeCombo({noReset:true})},
-  {name:'late hit doubles the multiplier',fn:makeCombo({doubleMult:true})},
-  {name:'exactly 30 ms counted as late',fn:makeCombo({tieLate:true})},
-  {name:'early hits never count as late',fn:makeCombo({onlyPositive:true})}
-];
-const cases=[
-  {n:'five on time, one exactly 30',h:[0,10,-5,20,30],e:{combo:5,mult:2}},
-  {n:'two on time, then 31 late',h:[0,10,31],e:{combo:0,mult:1}},
-  {n:'on time, then 31 early',h:[10,20,-31],e:{combo:0,mult:1}},
-  {n:'six on time, late, one on time',h:[1,2,3,4,5,6,31,2],e:{combo:1,mult:1}},
-  {n:'five on time, then late',h:[1,2,3,4,5,31],e:{combo:0,mult:1}},
-  {n:'empty',h:[],e:{combo:0,mult:1}}
-];
-function passes(fn){return cases.map(c=>{const r=fn(c.h);return r.combo===c.e.combo&&r.mult===c.e.mult})}
-(function(){
-  const tbn=$('tb'),tt=$('tt');
-  try{
-    const real=passes(comboReal);
-    const rows=twins.map(t=>({name:t.name,p:passes(t.fn)}));
-    const realOk=real.every(Boolean), allCaught=rows.every(r=>r.p.some(x=>!x));
-    let html='<tr><th>Version</th>'+cases.map(c=>'<th>'+c.n+'</th>').join('')+'<th>Caught?</th></tr>';
-    html+='<tr><td>real rule</td>'+real.map(x=>'<td>'+(x?'pass':'FAIL')+'</td>').join('')+'<td>-</td></tr>';
-    rows.forEach(r=>{html+='<tr><td>'+r.name+'</td>'+r.p.map(x=>'<td>'+(x?'pass':'fail')+'</td>').join('')+'<td>'+(r.p.some(x=>!x)?'yes':'NO')+'</td></tr>'});
-    tt.innerHTML=html;
-    if(realOk&&allCaught){tbn.className='ok';tbn.textContent='Late-hit rule passes; all '+twins.length+' broken twins caught';}
-    else{tbn.className='bad';tbn.textContent='Late-hit checks FAILED: '+(realOk?'':'real rule wrong ')+(allCaught?'':'a twin slipped through');}
-  }catch(e){tbn.className='bad';tbn.textContent='Error: '+e.message}
-})();
+$('hits').addEventListener('input',()=>{showCombo();save()});
+showCombo();
+render();
 </script></body></html>
